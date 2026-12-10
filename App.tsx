@@ -11,6 +11,9 @@ import { SobreElisa } from './components/SobreElisa';
 import { Contact } from './components/Contact';
 import { BackgroundBubbles } from './components/BackgroundBubbles';
 import { TestimonialsSection } from './components/TestimonialsSection';
+import { AvisoLegal, PoliticaPrivacidad } from './components/LegalPages';
+import { PoliticaCookies } from './components/CookiesPage';
+import { CookieBanner } from './components/CookieBanner';
 
 const App: React.FC = () => {
   // Estado para controlar qué página se muestra
@@ -20,6 +23,7 @@ const App: React.FC = () => {
   // Función auxiliar para cambiar página
   const handleNavigate = (page: string) => {
     setPagina(page);
+    window.scrollTo(0, 0);
   };
 
   const renderContent = () => {
@@ -50,6 +54,12 @@ const App: React.FC = () => {
         );
       case 'contacto':
         return <Contact onBack={() => setPagina('home')} />;
+      case 'aviso-legal':
+        return <AvisoLegal onBack={() => setPagina('home')} />;
+      case 'privacidad':
+        return <PoliticaPrivacidad onBack={() => setPagina('home')} />;
+      case 'cookies':
+        return <PoliticaCookies onBack={() => setPagina('home')} />;
       default:
         return (
           <>
@@ -77,8 +87,9 @@ const App: React.FC = () => {
 
       {/* Footer y Widgets Persistentes */}
       <div className="relative z-20">
-        <Footer />
+        <Footer onNavigate={handleNavigate} />
         <WhatsAppButton />
+        <CookieBanner onOpenPolicy={() => handleNavigate('cookies')} />
       </div>
     </div>
   );

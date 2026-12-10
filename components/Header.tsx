@@ -52,7 +52,7 @@ export const Header: React.FC<HeaderProps> = ({ onNavigate, currentPage }) => {
   ];
 
   // Estilos dinámicos: Si estamos en "Sobre Elisa" o "Contacto" o hemos hecho scroll, fondo sólido
-  const forceSolidBg = currentPage === 'sobre-elisa' || currentPage === 'contacto';
+  const forceSolidBg = currentPage !== 'home';
   const showSolid = isScrolled || forceSolidBg;
 
   const textColorClass = showSolid ? 'text-brand-text' : 'text-white';
