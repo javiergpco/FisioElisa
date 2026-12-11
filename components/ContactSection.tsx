@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Phone, Mail, MapPin, Send, CheckCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { PrivacyConsent, MarketingConsent, consentSummary } from './PrivacyConsent';
 
 export const ContactSection: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -11,6 +12,8 @@ export const ContactSection: React.FC = () => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [marketing, setMarketing] = useState<MarketingConsent>('');
 
   const serviceOptions = [
     "Fisioterapia",
@@ -31,6 +34,7 @@ export const ContactSection: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!privacyAccepted) return;
     setIsSubmitting(true);
     
     setTimeout(() => {
@@ -38,7 +42,7 @@ export const ContactSection: React.FC = () => {
       const intro = `Hola, me gustaría solicitar una cita en FisioElisa.`;
       const details = `\n\n*Mis Datos:*\n- *Nombre:* ${formData.name}\n- *Teléfono:* ${formData.phone}\n- *Servicio:* ${formData.service}`;
       const messagePart = formData.message.trim() ? `\n- *Detalles/Consulta:* ${formData.message}` : '';
-      const text = `${intro}${details}${messagePart}`;
+      const text = `${intro}${details}${messagePart}${consentSummary(marketing)}`;
       
       const whatsappUrl = `https://wa.me/34677768330?text=${encodeURIComponent(text)}`;
       
@@ -220,10 +224,19 @@ export const ContactSection: React.FC = () => {
                 />
               </div>
 
+              {/* Consentimiento de privacidad */}
+              <PrivacyConsent
+                idPrefix="seccion"
+                accepted={privacyAccepted}
+                onAcceptedChange={setPrivacyAccepted}
+                marketing={marketing}
+                onMarketingChange={setMarketing}
+              />
+
               {/* Submit Button */}
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || !privacyAccepted}
                 className="w-full flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-8 py-3.5 text-sm font-semibold text-white transition-all hover:scale-[1.01] hover:bg-[#849171] active:scale-[0.99] shadow-lg shadow-brand-primary/20 disabled:opacity-50 disabled:pointer-events-none mt-2"
               >
                 {isSubmitting ? 'Preparando WhatsApp...' : 'Enviar Consulta por WhatsApp'}

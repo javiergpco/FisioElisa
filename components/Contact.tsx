@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, MapPin, Phone, Mail, Send, Check } from 'lucide-react';
+import { PrivacyConsent, MarketingConsent, consentSummary } from './PrivacyConsent';
 
 interface ContactProps {
   onBack?: () => void;
@@ -15,6 +16,8 @@ export const Contact: React.FC<ContactProps> = ({ onBack }) => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [marketing, setMarketing] = useState<MarketingConsent>('');
 
   const serviceOptions = [
     "Fisioterapia General",
@@ -43,12 +46,13 @@ export const Contact: React.FC<ContactProps> = ({ onBack }) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!privacyAccepted) return;
     setIsSubmitting(true);
     
     // Simulación de envío
     setTimeout(() => {
       // Construir mensaje de WhatsApp con los datos
-      const text = `Hola, soy ${formData.name}. \n\nNecesito información sobre: ${formData.services.join(', ')}. \n\nMensaje: ${formData.message}`;
+      const text = `Hola, soy ${formData.name}. \n\nNecesito información sobre: ${formData.services.join(', ')}. \n\nMensaje: ${formData.message}${consentSummary(marketing)}`;
       const whatsappUrl = `https://wa.me/34677768330?text=${encodeURIComponent(text)}`;
       
       window.open(whatsappUrl, '_blank');
@@ -245,10 +249,19 @@ export const Contact: React.FC<ContactProps> = ({ onBack }) => {
                   />
                 </div>
 
+                {/* Consentimiento de privacidad */}
+                <PrivacyConsent
+                  idPrefix="contacto"
+                  accepted={privacyAccepted}
+                  onAcceptedChange={setPrivacyAccepted}
+                  marketing={marketing}
+                  onMarketingChange={setMarketing}
+                />
+
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || !privacyAccepted}
                   className="inline-flex w-full items-center justify-center whitespace-nowrap rounded-md bg-brand-secondary px-4 py-3 text-sm font-medium text-white shadow hover:bg-brand-secondary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 transition-all hover:scale-[1.01] active:scale-[0.99]"
                 >
                   {isSubmitting ? 'Enviando...' : (
